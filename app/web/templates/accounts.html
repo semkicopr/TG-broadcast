@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Аккаунты — TG-broadcast{% endblock %}
+{% block content %}
+<h1>Аккаунты</h1>
+
+<h2>Импорт .session файла</h2>
+<p class="hint">Загрузите готовый Telethon <code>.session</code>. В будущих итерациях появится регистрация по номеру прямо из панели.</p>
+<form method="post" action="/accounts/import" enctype="multipart/form-data" class="grid-form">
+  <label>Телефон (с +)<input name="phone" placeholder="+7..." required></label>
+  <label>.session файл<input name="session_file" type="file" accept=".session" required></label>
+  <label>Прокси
+    <select name="proxy_id">
+      <option value="">— не выбрано —</option>
+      {% for p in proxies %}<option value="{{ p.id }}">{{ p.type }}://{{ p.host }}:{{ p.port }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Device model<input name="device_model" value="Samsung SM-G998B"></label>
+  <label>System version<input name="system_version" value="SDK 33"></label>
+  <label>App version<input name="app_version" value="10.13.3"></label>
+  <label>Lang code<input name="lang_code" value="ru" maxlength="8"></label>
+  <label>System lang code<input name="system_lang_code" value="ru" maxlength="8"></label>
+  <label class="checkbox"><input type="checkbox" name="is_donor" value="true">Донор premium-эмодзи</label>
+  <button type="submit">Импортировать</button>
+</form>
+
+<h2>Список</h2>
+<table>
+  <thead>
+    <tr><th>ID</th><th>Телефон</th><th>Статус</th><th>Username</th><th>Prem</th><th>Донор</th><th>Прокси</th><th>Проверен</th><th>Ошибка</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for a in accounts %}
+    <tr>
+      <td>{{ a.id }}</td>
+      <td>{{ a.phone }}</td>
+      <td><span class="status status-{{ a.status }}">{{ a.status }}</span></td>
+      <td>{{ a.username or "—" }}</td>
+      <td>{{ "✓" if a.is_premium else "" }}</td>
+      <td>{{ "✓" if a.is_donor else "" }}</td>
+      <td>{% if a.proxy %}{{ a.proxy.type }}://{{ a.proxy.host }}:{{ a.proxy.port }}{% else %}—{% endif %}</td>
+      <td>{{ a.last_checked_at.strftime("%Y-%m-%d %H:%M") if a.last_checked_at else "—" }}</td>
+      <td class="error-cell">{{ a.last_error or "" }}</td>
+      <td class="actions">
+        <form method="post" action="/accounts/{{ a.id }}/check"><button>Проверить</button></form>
+        <form method="post" action="/accounts/{{ a.id }}/delete" onsubmit="return confirm('Удалить аккаунт и .session?')"><button class="danger">Удалить</button></form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

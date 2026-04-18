@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Обзор — TG-broadcast{% endblock %}
+{% block content %}
+<h1>Обзор</h1>
+<div class="cards">
+  <div class="card">
+    <h2>Аккаунты</h2>
+    <p class="big">{{ accounts|length }}</p>
+    <a href="/accounts">Управление</a>
+  </div>
+  <div class="card">
+    <h2>Прокси</h2>
+    <p class="big">{{ proxies|length }}</p>
+    <a href="/proxies">Управление</a>
+  </div>
+</div>
+
+{% if accounts %}
+<h2>Состояние аккаунтов</h2>
+<table>
+  <thead><tr><th>Телефон</th><th>Статус</th><th>Username</th><th>Прокси</th><th>Проверен</th></tr></thead>
+  <tbody>
+    {% for a in accounts %}
+    <tr>
+      <td>{{ a.phone }}</td>
+      <td><span class="status status-{{ a.status }}">{{ a.status }}</span></td>
+      <td>{{ a.username or "—" }}</td>
+      <td>
+        {% if a.proxy %}{{ a.proxy.type }}://{{ a.proxy.host }}:{{ a.proxy.port }}{% else %}—{% endif %}
+      </td>
+      <td>{{ a.last_checked_at.strftime("%Y-%m-%d %H:%M") if a.last_checked_at else "—" }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}
