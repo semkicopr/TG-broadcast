@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Прокси — TG-broadcast{% endblock %}
+{% block content %}
+<h1>Прокси</h1>
+
+<h2>Добавить</h2>
+<form method="post" action="/proxies" class="grid-form">
+  <label>Тип
+    <select name="type">
+      {% for t in types %}<option value="{{ t }}">{{ t }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Категория
+    <select name="kind">
+      {% for k in kinds %}<option value="{{ k }}">{{ k }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Хост<input name="host" required></label>
+  <label>Порт<input name="port" type="number" required></label>
+  <label>Логин<input name="username"></label>
+  <label>Пароль<input name="password" type="password"></label>
+  <label>MTProto secret<input name="secret" placeholder="только для MTProto"></label>
+  <label>Заметка<input name="note"></label>
+  <button type="submit">Добавить</button>
+</form>
+
+<h2>Список</h2>
+<table>
+  <thead>
+    <tr><th>ID</th><th>Тип</th><th>Адрес</th><th>Категория</th><th>Здоровье</th><th>Проверен</th><th>Заметка</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for p in proxies %}
+    <tr>
+      <td>{{ p.id }}</td>
+      <td>{{ p.type }}</td>
+      <td>{{ p.host }}:{{ p.port }}{% if p.username %} ({{ p.username }}){% endif %}</td>
+      <td>{{ p.kind }}</td>
+      <td><span class="status status-{{ p.health_status }}">{{ p.health_status }}</span></td>
+      <td>{{ p.last_checked_at.strftime("%Y-%m-%d %H:%M") if p.last_checked_at else "—" }}</td>
+      <td>{{ p.note or "—" }}</td>
+      <td class="actions">
+        <form method="post" action="/proxies/{{ p.id }}/check"><button>Проверить</button></form>
+        <form method="post" action="/proxies/{{ p.id }}/delete" onsubmit="return confirm('Удалить?')"><button class="danger">Удалить</button></form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
